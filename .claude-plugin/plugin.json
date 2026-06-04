@@ -1,0 +1,17 @@
+{
+  "name": "task-complexity-router",
+  "version": "1.0.0",
+  "description": "Routes coding tasks to lightweight or full workflows based on complexity, uncertainty, risk, and verification cost.",
+  "author": {
+    "name": "HGJ"
+  },
+  "license": "MIT",
+  "keywords": [
+    "task-routing",
+    "workflow",
+    "skills",
+    "superpowers",
+    "complexity"
+  ]
+}
+
