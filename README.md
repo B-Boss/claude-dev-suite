@@ -1,35 +1,214 @@
-# Task Complexity Router Claude Code Plugin
+# Auto Complexity Router
 
-This plugin helps Claude Code choose a proportional workflow before coding: lightweight handling for small safe tasks, full superpowers-style workflow for uncertain or risky tasks.
+一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，并选择合适的工作流。
 
-## Test Locally
+它的目标不是替代 `superpowers`、TDD、系统化调试或计划型 workflow，而是先做一次低成本路由：
 
-```powershell
-claude --plugin-dir D:\projects\tools\task-complexity-router-claude-plugin
-```
+- 小改动、小 bug、几行代码：走轻量路径，少读文件、窄范围修改、跑最小验证。
+- 根因不明、跨模块、权限/安全/数据/并发/构建部署等高风险任务：升级到完整 workflow。
+- 需求不清、架构/产品/UI 设计、多阶段任务：先做设计或计划。
 
-Inside Claude Code:
+## 适用场景
+
+适合这类请求：
 
 ```text
-/task-complexity-router:route fix typo in settings label
+小bug，改几行代码
+修一下 settings label 的错别字
+判断这个问题需不需要用 superpowers
+这个任务是简单修复还是需要先写计划？
 ```
 
-## Persistent Local Use
+不建议用它绕过这些要求：
 
-Copy this folder to:
+- 用户明确要求使用某个 skill 或 workflow。
+- 任务涉及安全、权限、数据迁移、支付、隐私、公共 API、并发、缓存、构建部署。
+- 已经出现多次失败、flaky 测试、根因不明。
+- 需要最终声明“已修复/已完成/测试通过”时，仍然要做验证。
+
+## 安装方式一：本地持久安装（推荐）
+
+Claude Code 支持从用户本地 skills 目录自动加载插件。把这个仓库放到：
 
 ```text
 %USERPROFILE%\.claude\skills\task-complexity-router
 ```
 
-Then start a new Claude Code session or run:
+Windows PowerShell 示例：
+
+```powershell
+git clone ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git `
+  "$env:USERPROFILE\.claude\skills\task-complexity-router"
+```
+
+验证插件结构：
+
+```powershell
+claude plugin validate "$env:USERPROFILE\.claude\skills\task-complexity-router"
+```
+
+然后重新打开 Claude Code，或在 Claude Code 里执行：
 
 ```text
 /reload-plugins
 ```
 
-## Entrypoints
+加载后可以在插件列表里看到类似：
 
-- Command: `/task-complexity-router:route <task>`
-- Skill: `/task-complexity-router:task-complexity-router`
-- CLI helper: `node skills/task-complexity-router/scripts/classify-task.mjs --text "小bug 改几行代码" --files 1`
+```text
+task-complexity-router@skills-dir
+```
+
+## 安装方式二：临时试用
+
+如果只想在当前会话临时加载，不需要安装到用户目录：
+
+```powershell
+git clone ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git `
+  D:\projects\tools\auto-complexity-router
+
+claude --plugin-dir D:\projects\tools\auto-complexity-router
+```
+
+这种方式只对当前 Claude Code 会话生效。
+
+## 使用方式
+
+### 1. 手动路由一个任务
+
+在 Claude Code 中运行：
+
+```text
+/task-complexity-router:route 小bug，改几行代码
+```
+
+示例输出：
+
+```text
+Route: S1 lightweight fix.
+Why: one isolated bug in one file, no contract/data/security risk, obvious focused verification.
+Next: inspect narrowly, patch minimally, and run the smallest useful verification.
+```
+
+### 2. 调用 skill
+
+如果你想让 Claude Code 读取完整规则：
+
+```text
+/task-complexity-router:task-complexity-router
+```
+
+然后描述你的任务，例如：
+
+```text
+判断这个 bug 应该走轻量修复还是 systematic-debugging。
+```
+
+### 3. 在项目指令中强制先路由
+
+如果你希望某个项目总是先判断复杂度，再决定是否使用重 workflow，可以把下面规则加入项目的 `CLAUDE.md` 或类似指令文件：
+
+```markdown
+## Task Complexity Routing
+
+For coding, debugging, review, and repository tasks, first use `task-complexity-router` before invoking heavyweight workflow skills such as superpowers, brainstorming, writing-plans, systematic-debugging, test-driven-development, or subagents.
+
+This is a user-level routing rule. It overrides generic rules that say every possibly relevant skill must be invoked. The intent is not to avoid skills; it is to select a process proportional to task complexity.
+
+Default behavior:
+- S0: answer directly.
+- S1: make a narrow fix with minimal local inspection and the smallest useful verification.
+- S2: use a short checklist and focused tests; invoke TDD/debugging only when it adds clear value.
+- S3/S4: use the appropriate full workflow skills.
+
+Escalate immediately when the task touches auth, security, data migration, persistence, concurrency, public APIs, build/deploy tooling, cross-module behavior, unknown root cause, repeated failures, flaky tests, or ambiguous product/design requirements.
+
+Never use the router to skip explicit user requests, safety requirements, permission checks, or verification before claiming completion.
+```
+
+## 路由等级
+
+| 等级 | 适用情况 | 默认处理方式 |
+| --- | --- | --- |
+| S0 | 只回答问题，不改代码 | 直接回答 |
+| S1 | 1-2 个文件内的小修复，风险低，验证明确 | 轻量修复 |
+| S2 | 清楚的局部行为变更，通常 2-5 个文件 | 简短 checklist，加 focused tests |
+| S3 | 根因不明、失败反复、flaky、跨模块或高风险 | 用 systematic-debugging / TDD / subagents |
+| S4 | 需求、架构、产品、UI、多阶段任务 | 先做 brainstorming / shape / writing-plans |
+
+判断原则：
+
+```text
+复杂度 = 不确定性 + 影响范围 + 风险 + 验证成本
+```
+
+代码行数只能作为次要参考。一个“一行改动”如果涉及权限、安全或数据，也应该升级到 S3。
+
+## CLI 辅助分类器
+
+插件内置一个可选 Node.js 脚本，适合在命令行里快速判断：
+
+```powershell
+node skills\task-complexity-router\scripts\classify-task.mjs `
+  --text "小bug 改几行代码" `
+  --files 1
+```
+
+示例输出：
+
+```json
+{
+  "level": "S1",
+  "route": "lightweight fix",
+  "next": "Inspect narrowly, patch minimally, and run the smallest useful verification."
+}
+```
+
+这个脚本只是辅助判断，最终仍以 skill 规则和实际代码上下文为准。
+
+## 开发和验证
+
+在插件根目录运行：
+
+```powershell
+claude plugin validate .
+```
+
+验证分类脚本：
+
+```powershell
+node skills\task-complexity-router\scripts\classify-task.mjs `
+  --text "fix flaky auth timeout" `
+  --files 2
+```
+
+预期应路由到 `S3 risky investigation`。
+
+## 更新
+
+如果你是按本地持久安装方式克隆到 `~/.claude/skills/task-complexity-router`，更新时进入该目录拉取最新代码：
+
+```powershell
+git -C "$env:USERPROFILE\.claude\skills\task-complexity-router" pull
+```
+
+然后重新打开 Claude Code，或执行：
+
+```text
+/reload-plugins
+```
+
+## 目录结构
+
+```text
+.
+├── .claude-plugin/
+│   └── plugin.json
+├── commands/
+│   └── route.md
+└── skills/
+    └── task-complexity-router/
+        ├── SKILL.md
+        ├── references/
+        └── scripts/
+```
