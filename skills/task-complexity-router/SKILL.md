@@ -68,6 +68,21 @@ Move up at least one level when any trigger appears:
 | Multi-step implementation with dependencies | writing-plans |
 | Independent subtasks that can proceed without shared state | subagent-driven-development or dispatching-parallel-agents |
 | Final claim of fixed/complete/passing | verification-before-completion |
+| Documentation may lag after verified coding work | auto-doc-sync |
+
+## Completion Routing
+
+After implementation is freshly verified, choose the documentation sync depth from the route:
+
+| Task Route | Documentation Follow-up |
+| --- | --- |
+| S0 | No documentation sync unless the answer changed docs or user requested it. |
+| S1 | Use auto-doc-sync quick mode: check public comments only; mention obvious doc drift. |
+| S2 | Use auto-doc-sync standard mode: comments, same-module README, API docs if affected. |
+| S3 | Use auto-doc-sync full mode when behavior, API, architecture, config, or docs changed. |
+| S4 | Use auto-doc-sync full mode after implementation phases that change durable behavior. |
+
+Do not perform documentation sync before verification. Do not create new docs unless the user explicitly asks; update existing docs only.
 
 ## Decision Output
 

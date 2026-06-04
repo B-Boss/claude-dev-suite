@@ -1,12 +1,13 @@
 # Auto Complexity Router
 
-一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，并选择合适的工作流。
+一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，并在开发完成后检查相关文档是否需要同步。
 
 它的目标不是替代 `superpowers`、TDD、系统化调试或计划型 workflow，而是先做一次低成本路由：
 
 - 小改动、小 bug、几行代码：走轻量路径，少读文件、窄范围修改、跑最小验证。
 - 根因不明、跨模块、权限/安全/数据/并发/构建部署等高风险任务：升级到完整 workflow。
 - 需求不清、架构/产品/UI 设计、多阶段任务：先做设计或计划。
+- 代码通过验证后：按任务复杂度决定是否运行文档同步。
 
 ## 适用场景
 
@@ -17,6 +18,7 @@
 修一下 settings label 的错别字
 判断这个问题需不需要用 superpowers
 这个任务是简单修复还是需要先写计划？
+开发完成后检查相关文档是否要同步
 ```
 
 不建议用它绕过这些要求：
@@ -104,7 +106,33 @@ Next: inspect narrowly, patch minimally, and run the smallest useful verificatio
 判断这个 bug 应该走轻量修复还是 systematic-debugging。
 ```
 
-### 3. 在项目指令中强制先路由
+### 3. 文档同步收尾
+
+开发任务完成并通过验证后，可以运行：
+
+```text
+/task-complexity-router:doc-sync
+```
+
+也可以显式指定模式：
+
+```text
+/task-complexity-router:doc-sync 快速模式
+/task-complexity-router:doc-sync 标准模式
+/task-complexity-router:doc-sync 完整模式
+```
+
+默认联动规则：
+
+| 任务路由 | 文档同步 |
+| --- | --- |
+| S1 | 快速模式：主要检查公共代码注释，发现明显文档漂移时提示 |
+| S2 | 标准模式：检查注释、同模块 README、API 文档 |
+| S3/S4 | 完整模式：检查模块文档、API 文档、架构/配置文档 |
+
+文档同步只应在代码已经通过验证后执行。它不会主动创建新文档，只更新已有相关文档；找不到相关文档时只报告结果。
+
+### 4. 在项目指令中强制先路由
 
 如果你希望某个项目总是先判断复杂度，再决定是否使用重 workflow，可以把下面规则加入项目的 `CLAUDE.md` 或类似指令文件：
 
@@ -122,6 +150,8 @@ Default behavior:
 - S3/S4: use the appropriate full workflow skills.
 
 Escalate immediately when the task touches auth, security, data migration, persistence, concurrency, public APIs, build/deploy tooling, cross-module behavior, unknown root cause, repeated failures, flaky tests, or ambiguous product/design requirements.
+
+After verified coding work, choose documentation sync depth by route: S1 quick, S2 standard, S3/S4 full. Never use documentation sync before verification, and do not create new documents unless explicitly asked.
 
 Never use the router to skip explicit user requests, safety requirements, permission checks, or verification before claiming completion.
 ```
@@ -205,8 +235,11 @@ git -C "$env:USERPROFILE\.claude\skills\task-complexity-router" pull
 ├── .claude-plugin/
 │   └── plugin.json
 ├── commands/
+│   ├── doc-sync.md
 │   └── route.md
 └── skills/
+    ├── auto-doc-sync/
+    │   └── SKILL.md
     └── task-complexity-router/
         ├── SKILL.md
         ├── references/
