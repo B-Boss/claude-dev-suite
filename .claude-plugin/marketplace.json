@@ -1,0 +1,27 @@
+{
+  "name": "claude-dev-suite",
+  "metadata": {
+    "description": "Claude Code development workflow plugins for task routing, proportional skill usage, and post-verification documentation synchronization."
+  },
+  "owner": {
+    "name": "B-Boss"
+  },
+  "plugins": [
+    {
+      "name": "task-complexity-router",
+      "source": "./",
+      "description": "Route coding tasks by complexity and synchronize related documentation after verified implementation work.",
+      "version": "1.1.0",
+      "author": {
+        "name": "HGJ"
+      },
+      "keywords": [
+        "claude-code",
+        "task-routing",
+        "workflow",
+        "skills",
+        "documentation"
+      ]
+    }
+  ]
+}

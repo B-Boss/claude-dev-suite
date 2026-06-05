@@ -1,6 +1,6 @@
 ---
 name: auto-doc-sync
-description: Use after a coding task is complete and freshly verified, when related documentation, API docs, README files, configuration docs, architecture notes, or public code comments may need to be checked or synchronized with the implementation.
+description: Use after verified code changes, bug fixes, feature work, refactors, API changes, config changes, public method changes, or repository updates when README files, docs, API docs, architecture notes, configuration docs, or public code comments may need synchronization.
 ---
 
 # 自动文档同步

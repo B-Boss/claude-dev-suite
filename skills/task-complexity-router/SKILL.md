@@ -1,6 +1,6 @@
 ---
 name: task-complexity-router
-description: Use when deciding whether a coding, debugging, review, or repository task is simple enough for a lightweight path or risky enough to require heavyweight skills such as superpowers, brainstorming, TDD, systematic-debugging, plans, or subagents.
+description: Use before coding, debugging, code review, refactoring, repository changes, bug fixes, feature work, or tool use when the agent needs to choose between a lightweight fix and heavyweight workflows such as superpowers, brainstorming, TDD, systematic-debugging, writing-plans, or subagents.
 ---
 
 # Task Complexity Router

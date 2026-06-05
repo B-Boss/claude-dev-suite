@@ -28,45 +28,60 @@
 - 已经出现多次失败、flaky 测试、根因不明。
 - 需要最终声明“已修复/已完成/测试通过”时，仍然要做验证。
 
-## 安装方式一：本地持久安装（推荐）
+## 安装方式一：Marketplace 安装（推荐）
 
-Claude Code 支持从用户本地 skills 目录自动加载插件。把这个仓库放到：
+这是最接近常见 `install plugin` 的方式：先把 GitHub 仓库注册为 marketplace，再安装插件。
+
+Windows PowerShell：
+
+```powershell
+claude plugin marketplace add B-Boss/claude-dev-suite --scope user
+claude plugin install task-complexity-router@claude-dev-suite --scope user
+```
+
+Claude Code 内也可以执行：
 
 ```text
-%USERPROFILE%\.claude\skills\task-complexity-router
+/plugin marketplace add B-Boss/claude-dev-suite
+/plugin install task-complexity-router@claude-dev-suite
+/reload-plugins
 ```
 
-Windows PowerShell 示例：
+安装后检查：
 
 ```powershell
-git clone ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git `
+claude plugin list
+```
+
+如果已安装但未启用：
+
+```powershell
+claude plugin enable task-complexity-router
+```
+
+## 安装方式二：本地持久安装
+
+如果你想直接克隆到用户本地 skills 目录：
+
+```powershell
+git clone git@github.com:B-Boss/claude-dev-suite.git `
   "$env:USERPROFILE\.claude\skills\task-complexity-router"
-```
 
-验证插件结构：
-
-```powershell
 claude plugin validate "$env:USERPROFILE\.claude\skills\task-complexity-router"
 ```
 
-然后重新打开 Claude Code，或在 Claude Code 里执行：
+然后重新打开 Claude Code，或执行：
 
 ```text
 /reload-plugins
 ```
 
-加载后可以在插件列表里看到类似：
-
-```text
-task-complexity-router@skills-dir
-```
-
-## 安装方式二：临时试用
+## 安装方式三：临时试用
 
 如果只想在当前会话临时加载，不需要安装到用户目录：
 
 ```powershell
-git clone ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git `
+git clone git@github.com:B-Boss/claude-dev-suite.git `
   D:\projects\tools\auto-complexity-router
 
 claude --plugin-dir D:\projects\tools\auto-complexity-router
@@ -76,7 +91,16 @@ claude --plugin-dir D:\projects\tools\auto-complexity-router
 
 ## 使用方式
 
-### 1. 手动路由一个任务
+### 1. 自动调用
+
+插件安装并启用后，Claude Code 可以根据两个 skill 的 `description` 自动调用：
+
+- `task-complexity-router`：在编码、调试、评审、重构、bug 修复、功能开发前判断轻量/重流程。
+- `auto-doc-sync`：在代码变更通过验证后，检查 README、docs、API 文档、架构/配置文档和公共代码注释是否需要同步。
+
+自动调用不是硬性拦截器。如果你希望某个项目强制先路由，可以把下方“项目指令”片段加入 `CLAUDE.md`。
+
+### 2. 手动路由一个任务
 
 在 Claude Code 中运行：
 
@@ -92,7 +116,7 @@ Why: one isolated bug in one file, no contract/data/security risk, obvious focus
 Next: inspect narrowly, patch minimally, and run the smallest useful verification.
 ```
 
-### 2. 调用 skill
+### 3. 调用 skill
 
 如果你想让 Claude Code 读取完整规则：
 
@@ -106,7 +130,7 @@ Next: inspect narrowly, patch minimally, and run the smallest useful verificatio
 判断这个 bug 应该走轻量修复还是 systematic-debugging。
 ```
 
-### 3. 文档同步收尾
+### 4. 文档同步收尾
 
 开发任务完成并通过验证后，可以运行：
 
@@ -132,7 +156,7 @@ Next: inspect narrowly, patch minimally, and run the smallest useful verificatio
 
 文档同步只应在代码已经通过验证后执行。它不会主动创建新文档，只更新已有相关文档；找不到相关文档时只报告结果。
 
-### 4. 在项目指令中强制先路由
+### 5. 在项目指令中强制先路由
 
 如果你希望某个项目总是先判断复杂度，再决定是否使用重 workflow，可以把下面规则加入项目的 `CLAUDE.md` 或类似指令文件：
 
@@ -216,7 +240,14 @@ node skills\task-complexity-router\scripts\classify-task.mjs `
 
 ## 更新
 
-如果你是按本地持久安装方式克隆到 `~/.claude/skills/task-complexity-router`，更新时进入该目录拉取最新代码：
+如果你是按 Marketplace 方式安装：
+
+```powershell
+claude plugin marketplace update claude-dev-suite
+claude plugin update task-complexity-router
+```
+
+如果你是直接克隆到本地 skills 目录：
 
 ```powershell
 git -C "$env:USERPROFILE\.claude\skills\task-complexity-router" pull
