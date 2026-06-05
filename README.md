@@ -39,6 +39,12 @@ claude plugin marketplace add B-Boss/claude-dev-suite --scope user
 claude plugin install task-complexity-router@claude-dev-suite --scope user
 ```
 
+如果你的环境没有配置 GitHub SSH key，可以使用 HTTPS marketplace：
+
+```powershell
+claude plugin marketplace add https://github.com/B-Boss/claude-dev-suite --scope user
+```
+
 Claude Code 内也可以执行：
 
 ```text
@@ -98,7 +104,7 @@ claude --plugin-dir D:\projects\tools\auto-complexity-router
 - `task-complexity-router`：在编码、调试、评审、重构、bug 修复、功能开发前判断轻量/重流程。
 - `auto-doc-sync`：在代码变更通过验证后，检查 README、docs、API 文档、架构/配置文档和公共代码注释是否需要同步。
 
-自动调用不是硬性拦截器。如果你希望某个项目强制先路由，可以把下方“项目指令”片段加入 `CLAUDE.md`。
+自动调用是模型根据 skill 描述进行的智能选择，不是硬性拦截器，也不保证每次都会触发。如果你希望某个项目稳定地先路由，再决定是否使用重 workflow，请把下方“项目指令”片段加入项目 `CLAUDE.md`。
 
 ### 2. 手动路由一个任务
 
@@ -154,7 +160,7 @@ Next: inspect narrowly, patch minimally, and run the smallest useful verificatio
 | S2 | 标准模式：检查注释、同模块 README、API 文档 |
 | S3/S4 | 完整模式：检查模块文档、API 文档、架构/配置文档 |
 
-文档同步只应在代码已经通过验证后执行。它不会主动创建新文档，只更新已有相关文档；找不到相关文档时只报告结果。
+文档同步只应在代码已经通过验证后执行。默认不创建新文档，只更新已有相关文档；除非用户明确要求，或项目规范明确要求新增模块/功能必须有对应文档。找不到相关文档时只报告结果。
 
 ### 5. 在项目指令中强制先路由
 

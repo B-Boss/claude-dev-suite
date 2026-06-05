@@ -17,6 +17,8 @@ Default behavior:
 
 Escalate immediately when the task touches auth, security, data migration, persistence, concurrency, public APIs, build/deploy tooling, cross-module behavior, unknown root cause, repeated failures, flaky tests, or ambiguous product/design requirements.
 
+After verified coding work, choose documentation sync depth by route: S1 quick, S2 standard, S3/S4 full. Never use documentation sync before verification, and do not create new documents unless explicitly asked.
+
 Never use the router to skip explicit user requests, safety requirements, permission checks, or verification before claiming completion.
 ```
 
