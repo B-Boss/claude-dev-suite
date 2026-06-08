@@ -1,10 +1,10 @@
 {
-  "name": "claude-dev-suite",
+  "name": "auto-complexity-router",
   "metadata": {
     "description": "Claude Code development workflow plugins for task routing, proportional skill usage, and post-verification documentation synchronization."
   },
   "owner": {
-    "name": "B-Boss"
+    "name": "larry.luo"
   },
   "plugins": [
     {

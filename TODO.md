@@ -6,14 +6,14 @@
 
 ### 1. 验证 Claude Code 插件安装命令兼容性
 
-- 目标：确认不同 Claude Code 版本下 marketplace 安装、HTTPS 安装、本地安装的命令是否一致。
+- 目标：确认不同 Claude Code 版本下 Git SSH marketplace 安装、本地目录安装的命令是否一致。
 - 做法：
-  - 在干净环境中测试 `claude plugin marketplace add B-Boss/claude-dev-suite --scope user`。
-  - 测试 `claude plugin marketplace add https://github.com/B-Boss/claude-dev-suite --scope user`。
+  - 在干净环境中测试 `claude plugin marketplace add ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git --scope user`。
+  - 测试本地目录安装：`claude plugin marketplace add D:\projects\tools\task-complexity-router-claude-plugin --scope user`。
   - 记录 `/plugin marketplace add` 和 `/plugin install` 在 Claude Code 交互模式中的表现。
 - 验收：
   - README 中只保留确认可用的推荐路径。
-  - 对 SSH key 缺失、网络 22 端口不可用、HTTPS fallback 写出明确处理方式。
+  - 对 SSH key 缺失、8022 端口不可用、本地目录 fallback 写出明确处理方式。
 
 ### 2. 提供一键安装脚本
 
