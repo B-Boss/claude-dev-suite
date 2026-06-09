@@ -30,12 +30,12 @@
 
 ## 安装方式一：Marketplace 安装（推荐）
 
-这是最接近常见 `install plugin` 的方式：先把 GitHub 仓库注册为 marketplace，再安装插件。
+这是最接近常见 `install plugin` 的方式：先把 HTTP Git 仓库注册为 marketplace，再安装插件。
 
 Windows PowerShell：
 
 ```powershell
-claude plugin marketplace add ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git --scope user
+claude plugin marketplace add http://git.hgj.net/larry.luo/auto-complexity-router.git --scope user
 claude plugin install task-complexity-router@auto-complexity-router --scope user
 ```
 
@@ -49,7 +49,7 @@ claude plugin install task-complexity-router@auto-complexity-router --scope user
 Claude Code 内也可以执行：
 
 ```text
-/plugin marketplace add ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git
+/plugin marketplace add http://git.hgj.net/larry.luo/auto-complexity-router.git
 /plugin install task-complexity-router@auto-complexity-router
 /reload-plugins
 ```
@@ -71,7 +71,7 @@ claude plugin enable task-complexity-router
 如果你想先克隆到用户本地插件目录，再注册为 Claude Code marketplace：
 
 ```powershell
-git clone ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git `
+git clone http://git.hgj.net/larry.luo/auto-complexity-router.git `
   "$env:USERPROFILE\plugins\auto-complexity-router"
 
 claude plugin marketplace add "$env:USERPROFILE\plugins\auto-complexity-router" --scope user
@@ -89,7 +89,7 @@ claude plugin install task-complexity-router@auto-complexity-router --scope user
 如果只想在当前会话临时加载，不需要安装到用户目录：
 
 ```powershell
-git clone ssh://git@git.hgj.net:8022/larry.luo/auto-complexity-router.git `
+git clone http://git.hgj.net/larry.luo/auto-complexity-router.git `
   D:\projects\tools\auto-complexity-router
 
 claude --plugin-dir D:\projects\tools\auto-complexity-router
