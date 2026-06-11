@@ -1,6 +1,8 @@
 # Auto Complexity Router
 
-一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，并在开发完成后检查相关文档是否需要同步。
+一个同时支持 **Claude Code** 和 **OpenAI Codex CLI** 的 Agent Skills 插件，用来在开始编码前快速判断任务复杂度，并在开发完成后检查相关文档是否需要同步。
+
+> SKILL.md 格式遵循 [Agent Skills 开放标准](https://agentskills.io)，同一份 skill 文件无需修改即可在 Claude Code、Codex CLI、Gemini CLI、Cursor 等主流 AI 编程工具中通用。
 
 它的目标不是替代 `superpowers`、TDD、系统化调试或计划型 workflow，而是先做一次低成本路由：
 
@@ -95,7 +97,44 @@ claude --plugin-dir D:\projects\tools\auto-complexity-router
 
 这种方式只对当前 Claude Code 会话生效。
 
+---
+
+## Codex CLI 安装
+
+SKILL.md 是开放标准，Codex 可以直接加载同一个 skill 目录。
+
+### 方式一：克隆到项目 Skills 目录（推荐）
+
+```bash
+git clone git@github.com:B-Boss/claude-dev-suite.git /tmp/claude-dev-suite
+
+# 复制 skills 到项目 .agents/skills/
+mkdir -p .agents/skills
+cp -r /tmp/claude-dev-suite/skills/task-complexity-router .agents/skills/
+cp -r /tmp/claude-dev-suite/skills/auto-doc-sync .agents/skills/
+```
+
+### 方式二：安装到用户全局 Skills 目录
+
+```bash
+git clone git@github.com:B-Boss/claude-dev-suite.git /tmp/claude-dev-suite
+
+mkdir -p ~/.agents/skills
+cp -r /tmp/claude-dev-suite/skills/task-complexity-router ~/.agents/skills/
+cp -r /tmp/claude-dev-suite/skills/auto-doc-sync ~/.agents/skills/
+```
+
+安装后重启 Codex，或执行 `$skills` 查看已安装的 skill 列表。
+
+### 方式三：在项目 AGENTS.md 中强制启用路由
+
+将 `templates/AGENTS.task-routing.md` 的内容复制到项目根目录的 `AGENTS.md` 中，Codex 会在每次任务启动时自动加载路由规则。
+
+---
+
 ## 使用方式
+
+### Claude Code
 
 ### 1. 自动调用
 
@@ -164,7 +203,10 @@ Next: inspect narrowly, patch minimally, and run the smallest useful verificatio
 
 ### 5. 在项目指令中强制先路由
 
-如果你希望某个项目总是先判断复杂度，再决定是否使用重 workflow，可以把下面规则加入项目的 `CLAUDE.md` 或类似指令文件：
+如果你希望某个项目总是先判断复杂度，再决定是否使用重 workflow：
+
+- **Claude Code**：把下面规则加入项目的 `CLAUDE.md`
+- **Codex CLI**：把 `templates/AGENTS.task-routing.md` 的内容加入项目的 `AGENTS.md`
 
 ```markdown
 ## Task Complexity Routing
@@ -184,6 +226,33 @@ Escalate immediately when the task touches auth, security, data migration, persi
 After verified coding work, choose documentation sync depth by route: S1 quick, S2 standard, S3/S4 full. Never use documentation sync before verification, and do not create new documents unless explicitly asked.
 
 Never use the router to skip explicit user requests, safety requirements, permission checks, or verification before claiming completion.
+```
+
+### Codex CLI
+
+Codex 中 skill 通过 `$skill-name` 显式调用，也可以根据任务描述自动匹配。
+
+**显式调用：**
+
+```text
+$task-complexity-router
+$auto-doc-sync
+```
+
+**自动匹配：**
+
+直接描述你的任务，Codex 会根据 skill 的 `description` 自动判断是否加载：
+
+```text
+Fix a small bug in the settings label
+Should I use superpowers for this task?
+Check if documentation needs updating after the API change
+```
+
+**查看已安装的 skills：**
+
+```text
+$skills
 ```
 
 ## 路由等级
@@ -269,16 +338,26 @@ git -C "$env:USERPROFILE\.claude\skills\task-complexity-router" pull
 
 ```text
 .
-├── .claude-plugin/
-│   └── plugin.json
-├── commands/
+├── .claude-plugin/          # Claude Code 插件清单
+│   ├── plugin.json
+│   └── marketplace.json
+├── commands/                # Claude Code 斜杠命令
 │   ├── doc-sync.md
 │   └── route.md
-└── skills/
-    ├── auto-doc-sync/
-    │   └── SKILL.md
-    └── task-complexity-router/
-        ├── SKILL.md
-        ├── references/
-        └── scripts/
+├── skills/
+│   ├── auto-doc-sync/
+│   │   ├── SKILL.md         # 通用 skill 定义（Claude Code + Codex 共用）
+│   │   └── agents/
+│   │       └── openai.yaml  # Codex 专属元数据
+│   └── task-complexity-router/
+│       ├── SKILL.md         # 通用 skill 定义（Claude Code + Codex 共用）
+│       ├── agents/
+│       │   └── openai.yaml  # Codex 专属元数据
+│       ├── references/
+│       │   ├── agent-instruction-snippet.md
+│       │   └── routing-examples.md
+│       └── scripts/
+│           └── classify-task.mjs
+└── templates/
+    └── AGENTS.task-routing.md  # Codex AGENTS.md 指令模板
 ```

@@ -1,6 +1,9 @@
 ---
 name: auto-doc-sync
-description: Use after verified code changes, bug fixes, feature work, refactors, API changes, config changes, public method changes, or repository updates when README files, docs, API docs, architecture notes, configuration docs, or public code comments may need synchronization.
+description: >-
+  After verified code changes, check and synchronize related documentation (README, API docs,
+  config docs, code comments). Trigger on: "同步文档", "更新文档", "doc sync", "文档落后了",
+  "check documentation", "update docs after changes".
 ---
 
 # 自动文档同步

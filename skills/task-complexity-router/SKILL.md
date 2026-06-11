@@ -1,6 +1,9 @@
 ---
 name: task-complexity-router
-description: Use before coding, debugging, code review, refactoring, repository changes, bug fixes, feature work, or tool use when the agent needs to choose between a lightweight fix and heavyweight workflows such as superpowers, brainstorming, TDD, systematic-debugging, writing-plans, or subagents.
+description: >-
+  Before any code change, classify task complexity to choose lightweight fix vs full workflow.
+  Trigger on: "fix bug", "小bug", "简单修复", "implement feature", "refactor", "debug",
+  "should I use superpowers", "need TDD", "先评估复杂度", "几行代码".
 ---
 
 # Task Complexity Router

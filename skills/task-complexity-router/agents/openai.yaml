@@ -1,0 +1,13 @@
+# Codex CLI skill metadata
+# See: https://developers.openai.com/codex
+
+name: Task Complexity Router
+description: Before any coding task, classify complexity and choose the right workflow
+icon: github:router
+color: "#4A90D9"
+
+# Allow Codex to invoke this skill automatically when the task matches
+allow_implicit_invocation: true
+
+# Tool dependencies (optional)
+tools: []

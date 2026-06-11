@@ -1,6 +1,6 @@
 {
   "name": "task-complexity-router",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Routes coding tasks to lightweight or full workflows, then helps synchronize related documentation after verified implementation work.",
   "author": {
     "name": "HGJ"
