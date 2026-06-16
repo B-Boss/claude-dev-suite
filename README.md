@@ -41,22 +41,22 @@
 Windows PowerShell：
 
 ```powershell
-claude plugin marketplace add http://git.hgj.net/larry.luo/auto-complexity-router.git --scope user
-claude plugin install task-complexity-router@auto-complexity-router --scope user
+claude plugin marketplace add https://github.com/B-Boss/claude-dev-suite.git --scope user
+claude plugin install task-complexity-router@claude-dev-suite --scope user
 ```
 
 如果你是在本机开发调试，也可以把本地目录注册为 marketplace：
 
 ```powershell
 claude plugin marketplace add D:\projects\tools\task-complexity-router-claude-plugin --scope user
-claude plugin install task-complexity-router@auto-complexity-router --scope user
+claude plugin install task-complexity-router@claude-dev-suite --scope user
 ```
 
 Claude Code 内也可以执行：
 
 ```text
-/plugin marketplace add http://git.hgj.net/larry.luo/auto-complexity-router.git
-/plugin install task-complexity-router@auto-complexity-router
+/plugin marketplace add https://github.com/B-Boss/claude-dev-suite.git
+/plugin install task-complexity-router@claude-dev-suite
 /reload-plugins
 ```
 
@@ -77,11 +77,11 @@ claude plugin enable task-complexity-router
 如果你想先克隆到用户本地插件目录，再注册为 Claude Code marketplace：
 
 ```powershell
-git clone http://git.hgj.net/larry.luo/auto-complexity-router.git `
-  "$env:USERPROFILE\plugins\auto-complexity-router"
+git clone https://github.com/B-Boss/claude-dev-suite.git `
+  "$env:USERPROFILE\plugins\claude-dev-suite"
 
-claude plugin marketplace add "$env:USERPROFILE\plugins\auto-complexity-router" --scope user
-claude plugin install task-complexity-router@auto-complexity-router --scope user
+claude plugin marketplace add "$env:USERPROFILE\plugins\claude-dev-suite" --scope user
+claude plugin install task-complexity-router@claude-dev-suite --scope user
 ```
 
 然后重新打开 Claude Code，或执行：
@@ -95,10 +95,10 @@ claude plugin install task-complexity-router@auto-complexity-router --scope user
 如果只想在当前会话临时加载，不需要安装到用户目录：
 
 ```powershell
-git clone http://git.hgj.net/larry.luo/auto-complexity-router.git `
-  D:\projects\tools\auto-complexity-router
+git clone https://github.com/B-Boss/claude-dev-suite.git `
+  D:\projects\tools\claude-dev-suite
 
-claude --plugin-dir D:\projects\tools\auto-complexity-router
+claude --plugin-dir D:\projects\tools\claude-dev-suite
 ```
 
 这种方式只对当前 Claude Code 会话生效。
@@ -319,16 +319,16 @@ node skills\task-complexity-router\scripts\classify-task.mjs `
 如果你是按 Marketplace 方式安装：
 
 ```powershell
-claude plugin marketplace update auto-complexity-router
-claude plugin update task-complexity-router@auto-complexity-router
+claude plugin marketplace update claude-dev-suite
+claude plugin update task-complexity-router@claude-dev-suite
 ```
 
 如果你是直接克隆到本地插件目录：
 
 ```powershell
-git -C "$env:USERPROFILE\plugins\auto-complexity-router" pull
-claude plugin marketplace update auto-complexity-router
-claude plugin update task-complexity-router@auto-complexity-router
+git -C "$env:USERPROFILE\plugins\claude-dev-suite" pull
+claude plugin marketplace update claude-dev-suite
+claude plugin update task-complexity-router@claude-dev-suite
 ```
 
 然后重新打开 Claude Code，或执行：

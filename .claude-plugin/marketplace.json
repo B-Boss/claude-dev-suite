@@ -1,5 +1,5 @@
 {
-  "name": "auto-complexity-router",
+  "name": "claude-dev-suite",
   "metadata": {
     "description": "Claude Code development workflow plugins for task routing, proportional skill usage, post-verification documentation synchronization, staged MemPalace recall, and local memory storage standards."
   },

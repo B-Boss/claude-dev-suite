@@ -8,7 +8,7 @@
 
 - 目标：确认不同 Claude Code 版本下 HTTP Git marketplace 安装、本地目录安装的命令是否一致。
 - 做法：
-  - 在干净环境中测试 `claude plugin marketplace add http://git.hgj.net/larry.luo/auto-complexity-router.git --scope user`。
+  - 在干净环境中测试 `claude plugin marketplace add https://github.com/B-Boss/claude-dev-suite.git --scope user`。
   - 测试本地目录安装：`claude plugin marketplace add D:\projects\tools\task-complexity-router-claude-plugin --scope user`。
   - 记录 `/plugin marketplace add` 和 `/plugin install` 在 Claude Code 交互模式中的表现。
 - 验收：
