@@ -1,7 +1,7 @@
 {
   "name": "task-complexity-router",
-  "version": "1.2.0",
-  "description": "Routes coding tasks to lightweight or full workflows, helps synchronize related documentation after verified implementation work, and adds staged MemPalace recall before broad repository exploration.",
+  "version": "1.3.0",
+  "description": "Routes coding tasks to lightweight or full workflows, synchronizes related documentation after verified implementation work, and adds MemPalace recall plus storage standards.",
   "author": {
     "name": "HGJ"
   },
@@ -15,7 +15,9 @@
     "documentation",
     "doc-sync",
     "mempalace",
-    "memory-recall"
+    "memory-recall",
+    "memory-storage",
+    "mempalace-storage"
   ]
 }
 

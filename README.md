@@ -1,6 +1,6 @@
 # Auto Complexity Router
 
-一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，在开发完成后检查相关文档是否需要同步，并在大范围读代码前执行 MemPalace 分阶段召回。
+一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，在开发完成后检查相关文档是否需要同步，并为 MemPalace 提供分阶段召回和本地开发记忆存储规范。
 
 它的目标不是替代 `superpowers`、TDD、系统化调试或计划型 workflow，而是先做一次低成本路由：
 
@@ -9,6 +9,7 @@
 - 需求不清、架构/产品/UI 设计、多阶段任务：先做设计或计划。
 - 代码通过验证后：按任务复杂度决定是否运行文档同步。
 - 需要历史上下文、项目记忆、人物/项目/历史事件或旧决策时：先做 MemPalace 分阶段召回，再决定是否进入代码搜索。
+- 需要沉淀项目记忆时：按 wing、room、drawer 类型和关键词规范存储，减少低质量重复记忆。
 
 ## 适用场景
 
@@ -22,6 +23,8 @@
 开发完成后检查相关文档是否要同步
 先从 MemPalace 查一下这个项目之前怎么处理的
 不要一次搜不到记忆就直接全仓库扫代码
+把这次讨论结论按 MemPalace 规范存起来
+给这个迭代建立中文业务词到代码命名的映射卡
 ```
 
 不建议用它绕过这些要求：
@@ -104,11 +107,12 @@ claude --plugin-dir D:\projects\tools\auto-complexity-router
 
 ### 1. 自动调用
 
-插件安装并启用后，Claude Code 可以根据两个 skill 的 `description` 自动调用：
+插件安装并启用后，Claude Code 可以根据 skill 的 `description` 自动调用：
 
 - `task-complexity-router`：在编码、调试、评审、重构、bug 修复、功能开发前判断轻量/重流程。
 - `auto-doc-sync`：在代码变更通过验证后，检查 README、docs、API 文档、架构/配置文档和公共代码注释是否需要同步。
 - `mempalace-recall-strategy`：在大范围代码探索前，对 MemPalace 记忆执行种子查询、扩展词、代码形态词、wing/room 过滤、噪声收窄等分阶段召回。
+- `mempalace-storage-standard`：在存储、整理、维护 MemPalace 项目记忆时，规范 wing/room、术语卡、迭代映射卡、代码路径卡和 session 事实卡。
 
 自动调用是模型根据 skill 描述进行的智能选择，不是硬性拦截器，也不保证每次都会触发。如果你希望某个项目稳定地先路由，再决定是否使用重 workflow，请把下方“项目指令”片段加入项目 `CLAUDE.md`。
 
@@ -224,6 +228,34 @@ AGENTS CLAUDE START requirements solution plan review
 
 输出会标注命中数、置信度和 palace 覆盖度；当召回结果不足时，先扩展或收窄查询，最后才转入局部 `rg`。
 
+### 7. MemPalace 存储规范
+
+当你希望把任务结论、业务术语、中文到代码命名映射、关键代码路径、历史决策或 session 事实沉淀到 MemPalace 时，运行：
+
+```text
+/task-complexity-router:memory-store 迭代 12 订单状态自动流转，OrderStateMachineService.fireEvent 是状态流转入口
+```
+
+默认存储规则：
+
+| 记忆类型 | 推荐位置 | 用途 |
+| --- | --- | --- |
+| 术语卡 | `project-{name}-glossary/glossary` 或 `shared-glossary/glossary` | 收敛中文术语、黑话、同义词和代码命名 |
+| 迭代映射卡 | `project-{name}-iterations` | 记录中文任务、业务关键词、实际类名/方法/枚举/表名和历史决策 |
+| 代码路径卡 | `project-{name}/code-path` | 记录核心入口、调用链、关联文件和注意事项 |
+| session 事实卡 | `project-{name}-sessions/sessions` | 只存会话结论、风险、待确认问题和待办 |
+| 决策/排障卡 | `project-{name}/decisions` 或 `project-{name}/troubleshooting` | 记录方案取舍、根因、修复路径和过时决策 |
+
+关键约束：
+
+- 写入前先搜索已有术语卡、映射卡、决策卡和代码路径卡，优先更新或链接，避免重复。
+- 每个 drawer 只写一个主题，超过约 2000 中文字要拆分。
+- 标题必须包含可搜索关键词，例如迭代号、业务词、代码名、日期或决策。
+- 每个 drawer 底部加 `## 关键词`，包含 5-10 个中文业务词、英文代码名、项目名和任务/迭代号。
+- session 只存结论，不存完整对话原文。
+
+输出会给出目标 wing、room、drawer 类型、创建/更新/链接建议、拟写内容和质量检查。
+
 ## 路由等级
 
 | 等级 | 适用情况 | 默认处理方式 |
@@ -313,12 +345,15 @@ claude plugin update task-complexity-router@auto-complexity-router
 │   └── plugin.json
 ├── commands/
 │   ├── doc-sync.md
+│   ├── memory-store.md
 │   ├── memory-recall.md
 │   └── route.md
 └── skills/
     ├── auto-doc-sync/
     │   └── SKILL.md
     ├── mempalace-recall-strategy/
+    │   └── SKILL.md
+    ├── mempalace-storage-standard/
     │   └── SKILL.md
     └── task-complexity-router/
         ├── SKILL.md
