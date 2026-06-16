@@ -1,6 +1,6 @@
 # Auto Complexity Router
 
-一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，并在开发完成后检查相关文档是否需要同步。
+一个 Claude Code 本地插件，用来在开始编码前快速判断任务复杂度，在开发完成后检查相关文档是否需要同步，并在大范围读代码前执行 MemPalace 分阶段召回。
 
 它的目标不是替代 `superpowers`、TDD、系统化调试或计划型 workflow，而是先做一次低成本路由：
 
@@ -8,6 +8,7 @@
 - 根因不明、跨模块、权限/安全/数据/并发/构建部署等高风险任务：升级到完整 workflow。
 - 需求不清、架构/产品/UI 设计、多阶段任务：先做设计或计划。
 - 代码通过验证后：按任务复杂度决定是否运行文档同步。
+- 需要历史上下文、项目记忆、人物/项目/历史事件或旧决策时：先做 MemPalace 分阶段召回，再决定是否进入代码搜索。
 
 ## 适用场景
 
@@ -19,6 +20,8 @@
 判断这个问题需不需要用 superpowers
 这个任务是简单修复还是需要先写计划？
 开发完成后检查相关文档是否要同步
+先从 MemPalace 查一下这个项目之前怎么处理的
+不要一次搜不到记忆就直接全仓库扫代码
 ```
 
 不建议用它绕过这些要求：
@@ -105,6 +108,7 @@ claude --plugin-dir D:\projects\tools\auto-complexity-router
 
 - `task-complexity-router`：在编码、调试、评审、重构、bug 修复、功能开发前判断轻量/重流程。
 - `auto-doc-sync`：在代码变更通过验证后，检查 README、docs、API 文档、架构/配置文档和公共代码注释是否需要同步。
+- `mempalace-recall-strategy`：在大范围代码探索前，对 MemPalace 记忆执行种子查询、扩展词、代码形态词、wing/room 过滤、噪声收窄等分阶段召回。
 
 自动调用是模型根据 skill 描述进行的智能选择，不是硬性拦截器，也不保证每次都会触发。如果你希望某个项目稳定地先路由，再决定是否使用重 workflow，请把下方“项目指令”片段加入项目 `CLAUDE.md`。
 
@@ -186,6 +190,34 @@ Escalate immediately when the task touches auth, security, data migration, persi
 After verified coding work, choose documentation sync depth by route: S1 quick, S2 standard, S3/S4 full. Never use documentation sync before verification, and do not create new documents unless explicitly asked.
 
 Never use the router to skip explicit user requests, safety requirements, permission checks, or verification before claiming completion.
+```
+
+### 6. MemPalace 召回增强
+
+如果一个任务可能依赖历史记忆、项目上下文、旧决策、人物/项目/历史事件，先运行：
+
+```text
+/task-complexity-router:memory-recall D projects serp admin eyun-order 舱保
+```
+
+默认召回梯度：
+
+| 阶段 | 动作 |
+| --- | --- |
+| Seed | 使用项目路径、模块名、业务词组合初始查询 |
+| Broaden | 移除精确路径，保留业务词、中英文同义词 |
+| Code-shape | 加入 `controller service mapper xml dto enum pageCode API composable` |
+| Palace scope | 查看 wing/room 总览，再按项目、sessions、technical、architecture、planning 等过滤 |
+| Narrow noisy recall | 结果太噪时加 endpoint、enum、table、文档路径、类名或方法名 |
+| Repo search | 召回失败后再用 `rg`，从已知入口开始，不直接全量读代码 |
+
+对 `D:\projects\serp\admin`，默认关键词模板：
+
+```text
+D projects serp admin eyun-order smart-saas-client-web
+业务词 中文词 英文词
+pageCode controller service mapper xml dto enum api composable
+AGENTS CLAUDE START requirements solution plan review
 ```
 
 ## 路由等级
@@ -277,9 +309,12 @@ claude plugin update task-complexity-router@auto-complexity-router
 │   └── plugin.json
 ├── commands/
 │   ├── doc-sync.md
+│   ├── memory-recall.md
 │   └── route.md
 └── skills/
     ├── auto-doc-sync/
+    │   └── SKILL.md
+    ├── mempalace-recall-strategy/
     │   └── SKILL.md
     └── task-complexity-router/
         ├── SKILL.md
