@@ -105,7 +105,7 @@
 - 目标：验证 `mempalace-recall-strategy` 能在一次弱召回后继续扩展，而不是直接进入全仓库代码搜索。
 - 做法：
   - 收集 `D:\projects\serp\admin` 中 5-10 个真实问题，覆盖业务词、中文词、代码形态词、wing/room 过滤和噪声收窄。
-  - 记录每个案例的 seed query、broaden query、code-shape query、最终入口。
+  - 记录每个案例的 seed query、broaden query、code-shape query、置信度、覆盖度、最终入口。
   - 如果 MemPalace 工具不可用，保留为手工验证清单。
 - 验收：
   - 每个案例都能说明何时继续查记忆，何时转入 `rg`。
