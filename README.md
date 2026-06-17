@@ -213,7 +213,7 @@ Never use the router to skip explicit user requests, safety requirements, permis
 | Code-shape | 加入 `controller service mapper xml dto enum pageCode API composable` |
 | Palace scope | 查看 wing/room 总览，再按项目、sessions、technical、architecture、planning 等过滤 |
 | Narrow noisy recall | 结果太噪时加 endpoint、enum、table、文档路径、类名或方法名 |
-| Repo search | 召回失败后再用 `rg`，从已知入口开始，不直接全量读代码 |
+| Repo search | 3-5 次有界召回仍失败后再用 `rg`，从已知入口开始，不直接全量读代码 |
 
 召回时先提取五类锚点：业务词、代码指纹、迭代标识、服务范围、上下文类型。中文业务词保留中文，类名/枚举/方法/接口等代码指纹保留英文。
 
@@ -226,7 +226,7 @@ pageCode controller service mapper xml dto enum api composable
 AGENTS CLAUDE START requirements solution plan review
 ```
 
-输出会标注命中数、置信度和 palace 覆盖度；当召回结果不足时，先扩展或收窄查询，最后才转入局部 `rg`。
+输出会标注命中数、置信度和 palace 覆盖度；当召回结果不足时，先扩展或收窄查询。只有在召回不可用、召回预算耗尽，或结果仍无法指导下一步时，才转入局部 `rg`。
 
 ### 7. MemPalace 存储规范
 

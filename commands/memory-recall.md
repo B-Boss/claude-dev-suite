@@ -10,7 +10,9 @@ $ARGUMENTS
 
 If `$ARGUMENTS` is empty, use the current conversation's active task.
 
-Do not jump directly to broad repository search. First extract business terms, code fingerprints, iteration identifiers, service scope, and context type; then try seed, broadened, code-shape, palace-scope, and noisy-result narrowing stages as appropriate.
+Do not jump directly to broad repository search. First extract business terms, code fingerprints, iteration identifiers, service scope, and context type; then run a bounded staged recall: seed query, broadened terms, code-shape terms, palace-scope filtering, and noisy-result narrowing as appropriate.
+
+Use at most 3-5 targeted recall attempts before falling back to `rg`. Stop early when recall surfaces a concrete entrypoint, prior decision, iteration mapping, or known risk.
 
 Return:
 
