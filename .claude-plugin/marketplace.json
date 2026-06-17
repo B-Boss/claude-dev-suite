@@ -11,7 +11,7 @@
       "name": "task-complexity-router",
       "source": "./",
       "description": "Route coding tasks by complexity, synchronize related documentation, run staged MemPalace recall, and store project memories with consistent wing/room/drawer standards.",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": {
         "name": "HGJ"
       },
